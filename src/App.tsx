@@ -50,11 +50,13 @@ import {
   type Language,
 } from './i18n';
 import { getAccentOption, type ToolItem } from './types/toolbar';
+import lightWallpaper from './assets/images/macos_canvas_light_1798632850938.jpg';
+import darkWallpaper from './assets/images/macos_canvas_dark_1798632850079.jpg';
 
 type RecordingState = 'idle' | 'recording' | 'paused';
 
-const LIGHT_WALLPAPER = '/src/assets/images/macos_canvas_light_1798632850938.jpg';
-const DARK_WALLPAPER = '/src/assets/images/macos_canvas_dark_1798632850079.jpg';
+const LIGHT_WALLPAPER = lightWallpaper;
+const DARK_WALLPAPER = darkWallpaper;
 const EDGE_MARGIN = 12;
 const DEFAULT_PANEL_POS = { x: 36, y: 108 };
 
@@ -168,7 +170,7 @@ export default function App() {
   const [menuTab, setMenuTab] = useState<ControlMenuTab>('create');
   const [androidModalOpen, setAndroidModalOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const { isInstallable, isInstalled, isIOS, install: installPWA } =
+  const { isInstallable, isInstalled, isIOS, isNative, install: installPWA } =
     usePWAInstall();
 
   const isReorderingRef = useRef<boolean>(false);
@@ -621,18 +623,20 @@ export default function App() {
         </HStack>
       )}
 
-      {/* Always-visible Android APK / PWA install button */}
-      <button
-        type="button"
-        onClick={() => setAndroidModalOpen(true)}
-        aria-label={lang === 'vi' ? 'Xuất APK / Cài trên Android' : 'Export APK / Install on Android'}
-        className={`fixed right-4 z-30 flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-sky-500/35 bg-white/90 px-3.5 text-xs font-semibold text-sky-700 shadow-md backdrop-blur-md transition-[top,background-color,transform] hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:border-sky-400/30 dark:bg-[#1c1e24]/92 dark:text-sky-300 dark:hover:bg-sky-950/60 ${
-          recordingState !== 'idle' ? 'top-14' : 'top-4'
-        }`}
-      >
-        <Smartphone className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
-        <span>APK</span>
-      </button>
+      {/* Always-visible Android APK / PWA install button (hidden inside native APK) */}
+      {!isNative && (
+        <button
+          type="button"
+          onClick={() => setAndroidModalOpen(true)}
+          aria-label={lang === 'vi' ? 'Xuất APK / Cài trên Android' : 'Export APK / Install on Android'}
+          className={`fixed right-4 z-30 flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-sky-500/35 bg-white/90 px-3.5 text-xs font-semibold text-sky-700 shadow-md backdrop-blur-md transition-[top,background-color,transform] hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:border-sky-400/30 dark:bg-[#1c1e24]/92 dark:text-sky-300 dark:hover:bg-sky-950/60 ${
+            recordingState !== 'idle' ? 'top-14' : 'top-4'
+          }`}
+        >
+          <Smartphone className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+          <span>APK</span>
+        </button>
+      )}
 
       {/* Brief non-blocking feedback toast */}
       {toastMessage && (
