@@ -6,6 +6,16 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+declare global {
+  interface Window {
+    desktopApp?: {
+      isElectron?: boolean;
+      platform?: string;
+      arch?: string;
+    };
+  }
+}
+
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
@@ -14,9 +24,13 @@ export function usePWAInstall() {
   const [isNative, setIsNative] = useState(false);
 
   useEffect(() => {
-    const native =
+    const isCapacitorNative =
       typeof Capacitor?.isNativePlatform === 'function' &&
       Capacitor.isNativePlatform();
+    const isElectronDesktop =
+      Boolean(window.desktopApp?.isElectron) ||
+      /electron/i.test(window.navigator.userAgent);
+    const native = isCapacitorNative || isElectronDesktop;
     setIsNative(native);
 
     const isStandalone =

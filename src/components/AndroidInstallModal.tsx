@@ -3,6 +3,7 @@ import {
   Check,
   Copy,
   Download,
+  Laptop,
   Smartphone,
   Terminal,
   X,
@@ -19,8 +20,9 @@ interface AndroidInstallModalProps {
   onClose: () => void;
 }
 
-const LOCAL_CMD =
+const LOCAL_ANDROID_CMD =
   'npm install && npm run build && npx cap sync android && cd android && ./gradlew assembleDebug';
+const LOCAL_MAC_CMD = 'npm install && npm run mac:all';
 
 const COPY_BY_LANG: Partial<
   Record<
@@ -34,6 +36,12 @@ const COPY_BY_LANG: Partial<
       pwaInstalled: string;
       pwaHintAndroid: string;
       pwaHintIOS: string;
+      macHeading: string;
+      macStep1Title: string;
+      macStep1Body: string;
+      macStep2Title: string;
+      macStep2Body: string;
+      macOutputLabel: string;
       apkHeading: string;
       apkStep1Title: string;
       apkStep1Body: string;
@@ -47,48 +55,62 @@ const COPY_BY_LANG: Partial<
   >
 > = {
   vi: {
-    title: 'Xuất & cài đặt Android (APK)',
-    subtitle: 'Dự án Capacitor Android và PWA đã được cấu hình sẵn',
-    closeAria: 'Đóng hộp thoại Android',
-    pwaHeading: 'Cài nhanh lên màn hình chính',
+    title: 'Xuất app Android & macOS',
+    subtitle: 'Hỗ trợ APK (Android) và DMG/ZIP (macOS Intel x64 & Apple Silicon ARM64)',
+    closeAria: 'Đóng hộp thoại xuất ứng dụng',
+    pwaHeading: 'Cài nhanh lên màn hình chính (PWA)',
     pwaInstallBtn: 'Cài đặt ứng dụng ngay',
     pwaInstalled: 'Ứng dụng đã được cài đặt ở chế độ độc lập',
     pwaHintAndroid:
       'Mở liên kết ứng dụng trên Chrome Android, chọn menu ⋮ → "Cài đặt ứng dụng" / "Thêm vào màn hình chính" để dùng toàn màn hình như app gốc.',
     pwaHintIOS:
       'Trên Safari iPhone/iPad: nhấn nút Chia sẻ → chọn "Thêm vào MH chính".',
-    apkHeading: 'Xuất tệp APK cài trực tiếp',
-    apkStep1Title: 'Cách 1: Tự động qua GitHub Actions (không cần cài Android Studio)',
+    macHeading: 'Ứng dụng macOS (Intel & Apple Silicon)',
+    macStep1Title: 'Cách 1: Tự động qua GitHub Actions (.github/workflows/build-macos.yml)',
+    macStep1Body:
+      'Đồng bộ mã nguồn lên GitHub rồi vào Actions → Build macOS App (Intel & ARM). Hệ thống tự tạo 2 bản riêng: NSPanel-Toolbar-macOS-Apple-Silicon-ARM64 và NSPanel-Toolbar-macOS-Intel-x64.',
+    macStep2Title: 'Cách 2: Build trực tiếp trên máy Mac',
+    macStep2Body: 'Chạy lệnh sau để xuất cả 2 file .dmg và .zip (arm64 + x64):',
+    macOutputLabel: 'Thư mục đầu ra:',
+    apkHeading: 'Ứng dụng Android (APK)',
+    apkStep1Title: 'Cách 1: Tự động qua GitHub Actions (.github/workflows/build-apk.yml)',
     apkStep1Body:
-      'Đồng bộ mã nguồn lên GitHub. Workflow .github/workflows/build-apk.yml sẽ tự biên dịch và trả về artifact NSPanel-Toolbar-debug-apk.',
+      'Vào Actions → Build Android APK để tự động biên dịch và tải artifact NSPanel-Toolbar-debug-apk.',
     apkStep2Title: 'Cách 2: Biên dịch trên máy tính (Android Studio / Gradle)',
     apkStep2Body:
       'Thư mục android/ đã được khởi tạo sẵn kèm icon. Chạy lệnh sau để tạo file APK:',
     apkPathLabel: 'Đường dẫn file đầu ra:',
-    copyBtn: 'Sao chép lệnh',
+    copyBtn: 'Sao chép',
     copiedBtn: 'Đã sao chép',
     closeBtn: 'Đóng',
   },
   en: {
-    title: 'Android & APK Export',
-    subtitle: 'Capacitor Android project and PWA are preconfigured',
-    closeAria: 'Close Android dialog',
-    pwaHeading: 'Quick install to home screen',
+    title: 'Export Android & macOS Apps',
+    subtitle: 'Supports Android APK and macOS DMG/ZIP (Intel x64 & Apple Silicon ARM64)',
+    closeAria: 'Close export dialog',
+    pwaHeading: 'Quick install to home screen (PWA)',
     pwaInstallBtn: 'Install app now',
     pwaInstalled: 'App is already installed in standalone mode',
     pwaHintAndroid:
       'Open this app in Chrome for Android, tap ⋮ → "Install app" / "Add to Home screen" to run it fullscreen.',
     pwaHintIOS:
       'In Safari on iPhone/iPad: tap Share → "Add to Home Screen".',
-    apkHeading: 'Build a standalone APK file',
-    apkStep1Title: 'Option 1: GitHub Actions (no Android Studio required)',
+    macHeading: 'macOS App (Intel & Apple Silicon)',
+    macStep1Title: 'Option 1: GitHub Actions (.github/workflows/build-macos.yml)',
+    macStep1Body:
+      'Sync to GitHub and open Actions → Build macOS App (Intel & ARM) to download both ARM64 (M1–M4) and Intel x64 DMG/ZIP builds.',
+    macStep2Title: 'Option 2: Build locally on macOS',
+    macStep2Body: 'Run this command to build both arm64 and x64 DMG/ZIP installers:',
+    macOutputLabel: 'Output folder:',
+    apkHeading: 'Android App (APK)',
+    apkStep1Title: 'Option 1: GitHub Actions (.github/workflows/build-apk.yml)',
     apkStep1Body:
-      'Sync this repo to GitHub. The .github/workflows/build-apk.yml workflow automatically compiles and uploads NSPanel-Toolbar-debug-apk.',
+      'Open Actions → Build Android APK to compile and download NSPanel-Toolbar-debug-apk.',
     apkStep2Title: 'Option 2: Build locally (Android Studio / Gradle)',
     apkStep2Body:
       'The android/ folder is pre-generated with custom icons. Run:',
     apkPathLabel: 'Output APK path:',
-    copyBtn: 'Copy command',
+    copyBtn: 'Copy',
     copiedBtn: 'Copied',
     closeBtn: 'Close',
   },
@@ -103,17 +125,17 @@ export function AndroidInstallModal({
   onInstallPWA,
   onClose,
 }: AndroidInstallModalProps) {
-  const [copied, setCopied] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<'mac' | 'android' | null>(null);
 
   if (!isOpen) return null;
 
   const copy = COPY_BY_LANG[lang] ?? COPY_BY_LANG.en!;
 
-  const handleCopy = async () => {
+  const handleCopy = async (key: 'mac' | 'android', text: string) => {
     try {
-      await navigator.clipboard.writeText(LOCAL_CMD);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey(null), 1800);
     } catch {
       // Ignore clipboard failures in restricted iframes
     }
@@ -161,6 +183,61 @@ export function AndroidInstallModal({
         </div>
 
         <div className="max-h-[70dvh] space-y-4 overflow-y-auto px-5 py-4 text-sm">
+          {/* macOS Intel & ARM section */}
+          <div className="space-y-2.5">
+            <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <Laptop className="h-3.5 w-3.5" strokeWidth={2} />
+              <span>{copy.macHeading}</span>
+            </h3>
+
+            <div className="rounded-2xl border border-slate-900/10 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/[0.04]">
+              <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                {copy.macStep1Title}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                {copy.macStep1Body}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-900/10 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/[0.04]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  <Terminal className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+                  <span>{copy.macStep2Title}</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleCopy('mac', LOCAL_MAC_CMD)}
+                  className="flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-slate-900/[0.06] px-2 text-[11px] font-medium text-slate-700 transition-colors hover:bg-slate-900/[0.12] dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/15"
+                >
+                  {copiedKey === 'mac' ? (
+                    <>
+                      <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" strokeWidth={2.2} />
+                      <span>{copy.copiedBtn}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" strokeWidth={2} />
+                      <span>{copy.copyBtn}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                {copy.macStep2Body}
+              </p>
+              <pre className="font-mono-tabular mt-2 overflow-x-auto rounded-xl bg-slate-900 px-3 py-2 text-[11px] leading-relaxed text-slate-100">
+                {LOCAL_MAC_CMD}
+              </pre>
+              <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                {copy.macOutputLabel}{' '}
+                <code className="font-mono-tabular rounded bg-slate-900/[0.06] px-1.5 py-0.5 text-slate-800 dark:bg-white/10 dark:text-slate-200">
+                  release/
+                </code>
+              </p>
+            </div>
+          </div>
+
           {/* Quick PWA Install */}
           <div className="rounded-2xl border border-sky-500/25 bg-sky-50/75 p-4 dark:border-sky-400/20 dark:bg-sky-950/35">
             <div className="flex items-center gap-2 font-semibold text-sky-900 dark:text-sky-200">
@@ -192,7 +269,7 @@ export function AndroidInstallModal({
           </div>
 
           {/* Native APK Build Steps */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {copy.apkHeading}
             </h3>
@@ -214,10 +291,10 @@ export function AndroidInstallModal({
                 </p>
                 <button
                   type="button"
-                  onClick={handleCopy}
+                  onClick={() => handleCopy('android', LOCAL_ANDROID_CMD)}
                   className="flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-slate-900/[0.06] px-2 text-[11px] font-medium text-slate-700 transition-colors hover:bg-slate-900/[0.12] dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/15"
                 >
-                  {copied ? (
+                  {copiedKey === 'android' ? (
                     <>
                       <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" strokeWidth={2.2} />
                       <span>{copy.copiedBtn}</span>
@@ -234,7 +311,7 @@ export function AndroidInstallModal({
                 {copy.apkStep2Body}
               </p>
               <pre className="font-mono-tabular mt-2 overflow-x-auto rounded-xl bg-slate-900 px-3 py-2 text-[11px] leading-relaxed text-slate-100">
-                {LOCAL_CMD}
+                {LOCAL_ANDROID_CMD}
               </pre>
               <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
                 {copy.apkPathLabel}{' '}

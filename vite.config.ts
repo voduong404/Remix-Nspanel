@@ -7,13 +7,17 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const IS_ELECTRON = process.env.ELECTRON_BUILD === 'true';
 
 export default defineConfig(() => {
   return {
+    base: IS_ELECTRON ? './' : '/',
     plugins: [
       react(),
       tailwindcss(),
-      VitePWA({
+      ...(!IS_ELECTRON
+        ? [
+            VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [
           'icon.svg',
@@ -93,7 +97,9 @@ export default defineConfig(() => {
           enabled: true,
           type: 'module',
         },
-      }),
+            }),
+          ]
+        : []),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
